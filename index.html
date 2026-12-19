@@ -4,8 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Promille-Rechner</title>
+<meta name="description" content="Promille-Rechner für den Abend: Getränke per Knopfdruck eintragen, den geschätzten Blutalkohol live verfolgen, mit Verlauf, Prognosen und Risikoskala.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Promille">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 </head>
-<body>
+<body data-tab="getraenke">
+
+<header class="top">
+  <div class="wrap top-in">
+    <h1 class="ttl">Promille-Rechner</h1>
+    <button class="strip" id="strip" type="button" aria-label="Aktueller Wert, zur Übersicht">
+      <span class="dot" id="stripDot"></span>
+      <span class="strip-v"><span class="num" id="stripV">0,00</span> ‰</span>
+      <span class="strip-l" id="stripL">Nüchtern</span>
+    </button>
+    <button class="gear" id="gear" type="button" aria-label="Einstellungen" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.2h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.6l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-2.9 1.8-1.6v-1.6L4.2 8.6l1.7-2.9 2.3.8 1.6-.9z"/><circle cx="12" cy="12" r="2.8"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<div class="wrap" id="banner"></div>
+
+<main>
+  <!-- Tab: Getränke -->
+  <section class="tab wrap" id="tab-getraenke" data-tab="getraenke" aria-label="Getränke">
+    <button class="again" id="again" type="button" data-act="again" hidden>
+      <span class="again-k">Nochmal</span>
+      <span class="again-n" id="againN"></span>
+      <span class="again-p" id="againP"></span>
+    </button>
+
+    <div class="off">
+      <span class="lbl" id="offL">Getrunken</span>
+      <div class="seg seg-4" id="offSeg" role="group" aria-labelledby="offL"></div>
+    </div>
+
+    <div class="grid" id="drinks"></div>
+
+    <details id="custBox">
+      <summary>Eigenes Getränk anlegen</summary>
+      <form class="cust" id="custForm">
+        <label>Name<input type="text" id="cName" required maxlength="24" placeholder="z. B. Aperol Spritz" autocomplete="off"></label>
+        <label>Menge in ml<input type="number" id="cMl" required min="10" max="2000" step="10" inputmode="numeric" placeholder="200"></label>
+        <label>Alkohol in %<input type="number" id="cAbv" required min="0.5" max="80" step="0.1" inputmode="decimal" placeholder="11"></label>
+        <label class="ck"><input type="checkbox" id="cCarb"> mit Kohlensäure</label>
+        <button class="btn" type="submit">Als Knopf speichern</button>
+      </form>
+      <div class="clist" id="clist"></div>
+    </details>
+
+    <div class="abend">
+      <div class="tothd"><h2>Heute Abend</h2><button class="btn ghost" type="button" data-act="reset">Neuer Abend</button></div>
+      <p class="sum" id="sum"></p>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <!-- Tab: Übersicht -->
+  <section class="tab wrap" id="tab-uebersicht" data-tab="uebersicht" aria-label="Übersicht" hidden>
+    <div class="hero">
+      <div class="hero-l">
+        <div class="cur"><span class="num" id="cur">0,00</span><span class="u">‰</span></div>
+        <div class="lvl"><span class="dot" id="curdot"></span><span id="curlvl">Nüchtern</span></div>
+      </div>
+      <div class="stats">
+        <div><b id="pk">–</b><span id="pkl">Höchstwert</span></div>
+        <div><b id="zero">–</b><span id="zerol">Wieder 0,0 ‰</span></div>
+        <div><b id="tot">0</b><span id="totl">Getränke</span></div>
+      </div>
+    </div>
+
+    <div class="viz">
+      <div class="plot" id="plot">
+        <svg id="chart" role="img" aria-label="Promilleverlauf über die Zeit"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="lad" id="lad" role="group" aria-label="Risiko je Promillewert"></div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="detail" id="detail"></div>
+
+    <div class="ctr">
+      <label class="ctr-f"><span class="lbl">Vorschau</span><select id="prev" aria-label="Getränk für die Vorschau"></select></label>
+      <div class="ctr-f"><span class="lbl" id="paceL">Weiter wie bisher für</span><div class="seg" id="paceSeg" role="group" aria-labelledby="paceL"></div></div>
+      <div class="ctr-f"><span class="lbl" id="viewL">Zeitraum</span><div class="seg" id="viewSeg" role="group" aria-labelledby="viewL"></div></div>
+    </div>
+
+    <div class="foot">
+      <div class="sos">
+        <h3>Notfall: 112 anrufen</h3>
+        Wenn jemand nicht mehr weckbar ist, sehr langsam oder unregelmäßig atmet, im Halbschlaf erbricht oder kalte, bläuliche Haut hat:
+        <ul><li>in die stabile Seitenlage bringen und nicht allein lassen</li><li>112 anrufen, warm halten, nicht „ausschlafen lassen“</li></ul>
+      </div>
+      <p>Schätzung nach der Widmark-Formel mit vereinfachter Aufnahme- und Abbaukurve. Echte Werte können deutlich abweichen, zum Beispiel durch Körperbau, Medikamente, Müdigkeit oder Tagesform.</p>
+      <p><b class="ink">Nicht benutzen, um zu entscheiden, ob du fahren darfst.</b> Grenzen in Deutschland: 0,0 ‰ in der Probezeit und unter 21, 0,5 ‰ Ordnungswidrigkeit, ab 0,3 ‰ mit Ausfallerscheinungen und ab 1,1 ‰ Straftat. Auf dem Fahrrad ist es ab 1,6 ‰ eine Straftat.</p>
+      <p>Deine Einträge bleiben nur in diesem Browser auf diesem Gerät gespeichert.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Bereiche">
+  <a href="#getraenke" id="tb-getraenke" data-tab="getraenke" aria-current="page">
+    <svg class="i-line" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 3h12l-1.7 16.3a2 2 0 0 1-2 1.7H9.7a2 2 0 0 1-2-1.7z M6.6 9h10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="i-fill" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 3h12l-1.7 16.3a2 2 0 0 1-2 1.7H9.7a2 2 0 0 1-2-1.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6.7 9h10.6l-1.1 10.2a1 1 0 0 1-1 .8H8.8a1 1 0 0 1-1-.8z" fill="currentColor"/></svg>
+    <span>Getränke</span>
+  </a>
+  <a href="#uebersicht" id="tb-uebersicht" data-tab="uebersicht">
+    <svg class="i-line" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15.5l3.5-4 3 2.5L17.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="i-fill" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M7 15.5l3.5-4 3 2.5L17.5 8.5" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Übersicht</span>
+  </a>
+</nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetT">
+  <div class="sheet-in">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-hd"><h2 id="sheetT">Einstellungen</h2><button class="btn" id="sheetClose" type="button">Fertig</button></div>
+    <div class="sets">
+      <label class="f"><span>Körpergewicht (kg)</span><input type="number" id="kg" min="35" max="220" step="1" inputmode="numeric"></label>
+      <div class="f"><span id="sexL">Körper (Widmark-Faktor)</span><div class="seg" id="sexSeg" role="group" aria-labelledby="sexL"></div></div>
+      <div class="f"><span id="stomL">Magen</span><div class="seg" id="stomSeg" role="group" aria-labelledby="stomL"></div></div>
+      <div class="f"><span id="betaL">Abbau pro Stunde</span><div class="seg" id="betaSeg" role="group" aria-labelledby="betaL"></div></div>
+    </div>
+    <p class="hint">Mit vollem Magen geht der Alkohol langsamer ins Blut und ein größerer Teil kommt gar nicht erst an. Getränke mit Kohlensäure (Sekt, Gin Tonic, Longdrinks) gehen schneller ins Blut. Der Abbau liegt bei den meisten Menschen zwischen 0,1 und 0,2 ‰ pro Stunde. „Mittel“ ist bewusst eher vorsichtig gewählt.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-m" id="toastMsg"></span>
+  <button type="button" id="toastView">Ansehen</button>
+  <button type="button" id="toastUndo">Rückgängig</button>
+</div>
+
+<div class="upd" id="upd" role="status" hidden>
+  <button type="button" id="updBtn">Neue Version – neu laden</button>
+  <button type="button" class="upd-x" id="updX" aria-label="Später">×</button>
+</div>
+
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
