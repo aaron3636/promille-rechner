@@ -1,0 +1,25 @@
+{
+  "name": "promille-rechner",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Promille-Rechner: installierbare Web-App zum Schätzen des Blutalkohols an einem Abend",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "icons": "node scripts/icons.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1"
+  }
+}
