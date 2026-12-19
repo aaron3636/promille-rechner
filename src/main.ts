@@ -5,6 +5,7 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './styles.css';
 
+import { initPWA } from './pwa';
 import { initRouter } from './router';
 import { load, merge, requestPersist, sampleEvening } from './storage';
 import { initDrinks } from './ui/drinks';
@@ -28,6 +29,7 @@ initOverview();
 render();
 initRouter(store.S.ui.tab, showTab);
 requestPersist();
+initPWA();
 
 // recalculate every 30 seconds and when the app comes back to the foreground
 setInterval(render, 30_000);
