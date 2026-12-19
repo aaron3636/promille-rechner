@@ -7,6 +7,8 @@ import './styles.css';
 
 import { initRouter } from './router';
 import { load, merge, requestPersist, sampleEvening } from './storage';
+import { initDrinks } from './ui/drinks';
+import { initOverview } from './ui/overview';
 import { initShell, showTab } from './ui/shell';
 import { render, store } from './ui/store';
 import { initToast } from './ui/toast';
@@ -21,6 +23,8 @@ if (!saved) {
 
 initToast();
 initShell();
+initDrinks();
+initOverview();
 render();
 initRouter(store.S.ui.tab, showTab);
 requestPersist();
